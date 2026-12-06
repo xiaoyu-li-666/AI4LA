@@ -8,6 +8,7 @@ const sections = [
   ['education', 'Education'],
   ['publications', 'Publications'],
   ['projects', 'Projects'],
+  ['awards', 'Awards'],
   ['experience', 'Experience'],
   ['contact', 'Contact'],
 ];
@@ -87,7 +88,11 @@ const aslaAwards = [
 
     body {
       margin: 0;
-      background: radial-gradient(circle, rgb(17 17 17 / 0.08) 0.8px, transparent 1px) 0 0 / 14px 14px, var(--bg);
+      background:
+        linear-gradient(90deg, rgb(255 255 255 / 0.82), transparent 62%, rgb(255 255 255 / 0.24)),
+        linear-gradient(90deg, rgb(17 17 17 / 0.09) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(rgb(17 17 17 / 0.09) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(150deg, var(--bg), #ececec);
       color: var(--text);
       font-family: var(--font-sans);
       line-height: 1.65;
@@ -870,11 +875,21 @@ const aslaAwards = [
 
       .profile-nav {
         top: 0;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
+        flex-wrap: wrap;
         text-align: center;
       }
 
-      .profile-nav a { padding: 7px 4px; }
+      .profile-nav a {
+        flex: 1 0 22%;
+        display: grid;
+        place-items: center;
+        min-height: 42px;
+        padding: 7px 3px;
+        font-size: clamp(0.72rem, 0.54rem + 1vw, 0.88rem);
+      }
+
+      .profile-nav a:nth-child(-n + 3) { flex-basis: 30%; }
 
       .hero { padding-top: 18px; }
 
@@ -1476,20 +1491,25 @@ const aslaAwards = [
 
   <script>
     const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.profile-nav a'));
-    const targets = navLinks.map((link) => document.querySelector<HTMLElement>(link.hash)!);
-    let activeIndex = -1;
+    const linksByHash = new Map(navLinks.map((link) => [link.hash, link]));
+    // Awards sits inside About. Track its neighbors so the highlight returns to About after it.
+    const sectionSelectors = [...linksByHash.keys(), '#update', '#research'];
+    const targets = Array.from(document.querySelectorAll<HTMLElement>(sectionSelectors.join(', ')));
+    let activeLink: HTMLAnchorElement | undefined;
 
     function markCurrentSection() {
       const anchorOffset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 14;
-      const reached = targets.findLastIndex((target) => target.getBoundingClientRect().top <= anchorOffset);
+      const reached = targets.findLast((target) => target.getBoundingClientRect().top <= anchorOffset);
       const atPageEnd = window.scrollY > 0
         && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      const currentIndex = atPageEnd ? targets.length - 1 : Math.max(0, reached);
+      const currentLink = atPageEnd
+        ? navLinks[navLinks.length - 1]
+        : linksByHash.get(`#${reached?.id}`) ?? navLinks[0];
 
-      if (currentIndex === activeIndex) return;
-      navLinks[activeIndex]?.removeAttribute('aria-current');
-      navLinks[currentIndex].setAttribute('aria-current', 'location');
-      activeIndex = currentIndex;
+      if (currentLink === activeLink) return;
+      activeLink?.removeAttribute('aria-current');
+      currentLink.setAttribute('aria-current', 'location');
+      activeLink = currentLink;
     }
 
     markCurrentSection();
