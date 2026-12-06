@@ -1,4 +1,7 @@
 ---
+import { Image } from 'astro:assets';
+import heatAndWalking from '../../assets/people/asla-2026-heat-and-walking.png';
+import livingSystems from '../../assets/people/asla-2026-living-systems.png';
 import Umami from '../../components/Umami.astro';
 import Arrow from '../../components/Arrow.astro';
 import { path } from '../../data/stages';
@@ -13,6 +16,8 @@ const sections = [
   ['contact', 'Contact'],
 ];
 
+const thermalscapeImage = path('/people/xiaoyu-li/asla-perspective.webp');
+
 const aslaAwards = [
   {
     year: 2026,
@@ -20,6 +25,7 @@ const aslaAwards = [
     category: 'Honor Award · Research',
     role: 'Project leader',
     title: 'When Heat Does Not Stop Walking? Landscape Adaptation for Older Adults',
+    image: heatAndWalking,
     url: 'https://www.asla.org/awards-events-main-landing/honors-awards/pro-student-awards/2026-asla-student-awards/when-heat-does-not-stop-walking-landscape-adaptation-for-older-adults',
     featured: true,
   },
@@ -29,6 +35,7 @@ const aslaAwards = [
     category: 'Honor Award · Urban Design',
     role: 'Faculty advisor to Jiho Park',
     title: 'From Dumping Grounds To Living Systems',
+    image: livingSystems,
     url: 'https://www.asla.org/awards-events-main-landing/honors-awards/pro-student-awards/2026-asla-student-awards/from-dumping-grounds-to-living-systems',
     featured: true,
   },
@@ -38,6 +45,7 @@ const aslaAwards = [
     category: 'Honor Award · Research',
     role: 'Project leader',
     title: 'Thermalscape Tactics – Solutions in Response to Ubiquitous Heat Threat in El Paso',
+    image: thermalscapeImage,
     url: 'https://www.asla.org/awards-events-main-landing/honors-awards/pro-student-awards/2022-student-awards/7081',
   },
   {
@@ -212,6 +220,8 @@ const aslaAwards = [
 
     main .container { width: 100%; }
 
+    main img { filter: saturate(0.72); }
+
     .hero { padding-bottom: 48px; }
 
     .hero-panel {
@@ -323,7 +333,6 @@ const aslaAwards = [
       height: 100%;
       object-fit: cover;
       object-position: center 20%;
-      filter: grayscale(1);
     }
 
     .profile-links {
@@ -467,14 +476,23 @@ const aslaAwards = [
     .award-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     .glance-card,
-    .award-card {
+    .award-card,
+    .award-caption {
       display: grid;
       align-content: start;
       min-width: 0;
-      gap: 10px;
-      padding: clamp(16px, 2.2vw, 28px);
+    }
+
+    .glance-card,
+    .award-card {
       border-right: 1px solid var(--line);
       border-bottom: 1px solid var(--line);
+    }
+
+    .glance-card,
+    .award-caption {
+      gap: 10px;
+      padding: clamp(18px, 2.2vw, 28px);
     }
 
     .glance-card:hover,
@@ -527,20 +545,98 @@ const aslaAwards = [
       font-weight: 750;
     }
 
-    .award-card .subheading { margin: 0; }
-
-    .award-card > .ui-arrow {
-      align-self: end;
-      justify-self: end;
+    .award-card {
+      align-content: center;
     }
+
+    .award-card .subheading { margin: 0; }
 
     .award-card--featured {
       background: var(--surface-raised);
-      box-shadow: inset 0 2px var(--line-strong);
-      grid-template-rows: auto auto 1fr auto auto;
     }
 
-    .award-card--featured:hover { background: var(--line); }
+    .award-card--illustrated {
+      position: relative;
+      isolation: isolate;
+      align-content: end;
+      min-height: clamp(324px, 30vw, 390px);
+      overflow: hidden;
+    }
+
+    .award-media {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+    }
+
+    .award-media img {
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(0.74) brightness(0.69);
+      transform: scale(1.035);
+    }
+
+    .award-card--illustrated:is(:hover, :focus-visible) .award-media img {
+      filter: saturate(0.84) brightness(0.88);
+      transform: none;
+    }
+
+    .award-card--illustrated .award-caption {
+      position: relative;
+      margin-top: 112px;
+      background: linear-gradient(rgb(12 12 15 / 0.84), rgb(12 12 15 / 0.98));
+    }
+
+    .award-card--illustrated .award-caption::before {
+      content: "";
+      position: absolute;
+      inset: auto 0 100%;
+      height: 56px;
+      background: linear-gradient(transparent, rgb(12 12 15 / 0.84));
+      pointer-events: none;
+    }
+
+    .award-card:focus-visible .award-caption {
+      box-shadow: inset 0 -2px var(--text);
+    }
+
+    .award-explore {
+      display: inline-flex;
+      justify-self: start;
+      align-items: center;
+      gap: 10px;
+      min-height: 36px;
+      margin-top: 4px;
+      padding: 5px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 0.82rem;
+      font-weight: 650;
+    }
+
+    .award-card:is(:hover, :focus-visible) .award-explore {
+      border-color: var(--inverse);
+      background: var(--inverse);
+      color: var(--inverse-text);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .award-card--illustrated:hover:not(:focus-visible) .award-media {
+        padding: 12px 12px 70px;
+      }
+
+      .award-card--illustrated:hover:not(:focus-visible) .award-media img { object-fit: contain; }
+
+      .award-card--illustrated:hover:not(:focus-visible) .award-caption,
+      .award-card--illustrated:hover:not(:focus-visible) .award-caption::before { background: none; }
+
+      .award-card--illustrated:hover:not(:focus-visible) .award-caption > :not(.award-explore) { opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .award-media img { transition: filter 200ms ease, transform 280ms ease; }
+    }
 
     .about-section { margin-top: 40px; }
 
@@ -1073,13 +1169,32 @@ const aslaAwards = [
             <h2 class="section-title" id="awards-title">ASLA awards</h2>
           </div>
           <div class="award-grid">
-            {aslaAwards.map(({ year, program, category, role, title, url, featured }) => (
-              <a class:list={['award-card', { 'award-card--featured': featured }]} href={url}>
-                <p class="award-program"><span class="award-year">{year}</span> {program}</p>
-                <p class="subheading">{category}</p>
-                <h3>{title}</h3>
-                <p class="award-role">{role}</p>
-                <Arrow />
+            {aslaAwards.map(({ year, program, category, role, title, url, image, featured }) => (
+              <a class:list={['award-card', { 'award-card--featured': featured, 'award-card--illustrated': image }]} href={url}>
+                {image && (
+                  <div class="award-media">
+                    {typeof image === 'string' ? (
+                      <img src={image} alt="" width="1600" height="772" loading="lazy" decoding="async" />
+                    ) : (
+                      <Image
+                        src={image}
+                        alt=""
+                        width={960}
+                        widths={[400, 640, 960]}
+                        sizes="(max-width: 640px) 92vw, (max-width: 900px) 46vw, (max-width: 1360px) 40vw, 540px"
+                        format="webp"
+                        quality={86}
+                      />
+                    )}
+                  </div>
+                )}
+                <div class="award-caption">
+                  <p class="award-program"><span class="award-year">{year}</span> {program}</p>
+                  <p class="subheading">{category}</p>
+                  <h3>{title}</h3>
+                  <p class="award-role">{role}</p>
+                  <span class="award-explore">Explore <Arrow /></span>
+                </div>
               </a>
             ))}
           </div>
@@ -1273,7 +1388,7 @@ const aslaAwards = [
 
           <article class="section-card project-card">
             <div class="project-media">
-              <img src="./asla-perspective.webp" alt="Teaching experience project image" />
+              <img src={thermalscapeImage} alt="Perspective of a shaded water plaza with mist cooling in El Paso" />
             </div>
             <div class="project-copy">
               <div class="feature-meta">Awarded Design + Research Project</div>
