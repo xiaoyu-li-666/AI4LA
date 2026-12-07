@@ -20,11 +20,9 @@ Semantic segmentation assigns category labels to image pixels. Its use in measur
 
 SAM 3 offers a more flexible way to specify targets. It supports segmentation prompted by text or visual examples, rather than requiring every target to belong to a fixed list of classes. Its [research paper](https://arxiv.org/abs/2511.16719) describes this task as promptable concept segmentation. For landscape work, that flexibility makes it possible to test concepts beyond broad categories such as vegetation. It still requires checking whether the returned masks match the intended concept.
 
-## A local SAM 3 example
+## Reading a courtyard scene with SAM 3
 
-The examples shown here were produced with a local SAM 3 application. The working environment was Ubuntu through Windows Subsystem for Linux, with an NVIDIA GeForce RTX 2080 used for GPU computation. This describes the example setup; it is not a guarantee that every SAM 3 configuration will run on the same hardware. For a new installation, consult the [official repository](https://github.com/facebookresearch/sam3#installation) for current software requirements and checkpoint access instructions.
-
-Each screenshot shows the input photograph on the left, an orange segmentation overlay in the middle, and a binary mask on the right. White pixels in the binary mask represent the selected regions. The application's combined coverage is the share of image pixels included in the union of the returned masks for that run.
+Each screenshot shows the input photograph on the left, an orange segmentation overlay in the middle, and a binary mask on the right. White pixels in the binary mask represent the selected regions. Combined coverage is the share of the image occupied by all the selected regions, counting overlapping pixels once.
 
 ### Concrete elements
 
@@ -32,7 +30,7 @@ The prompt `concrete` selects portions of the pale constructed elements in the c
 
 ![SAM 3 interface with the concrete prompt, orange masks on courtyard elements, and a white binary mask](../../assets/park-quality/concrete-segmentation.png)
 
-<p class="figure-caption">Figure 1. The concrete prompt produces candidate masks for visible constructed elements. The interface reports 12.63% combined image coverage and a displayed processing time of 3.7 seconds.</p>
+<p class="figure-caption">Figure 1. The concrete prompt produces candidate masks for visible constructed elements. Together, the masks cover 12.63% of the image.</p>
 
 ### Trees and lawn
 
@@ -42,11 +40,11 @@ The `tree` prompt produces masks over several trees, but it also includes foregr
 
 <p class="figure-caption">Figure 2. The tree run reports 30.04% combined coverage. Foreground shrubs are also included, so the output requires correction before it can represent tree coverage.</p>
 
-The lawn example highlights portions of the ground vegetation. A single instance label shows 16.50%, but the cropped screenshot does not show the prompt or a combined-coverage summary. That label should not be treated as a verified total for all lawn in the photograph.
+The lawn example highlights portions of the ground vegetation. The 16.50% shown in the example refers to a single mask. The total share of lawn in the photograph would require a review of the full selection.
 
 ![Courtyard photograph beside an orange mask over portions of the lawn and a corresponding binary mask](../../assets/park-quality/lawn-segmentation.png)
 
-<p class="figure-caption">Figure 3. The lawn example illustrates visible ground vegetation. The displayed 16.50% is an individual mask label, rather than a confirmed combined lawn total.</p>
+<p class="figure-caption">Figure 3. The lawn example illustrates visible ground vegetation. One mask covers 16.50% of the image.</p>
 
 ### People in the view
 
@@ -54,19 +52,19 @@ The `human` prompt highlights people standing and sitting in the courtyard. The 
 
 ![SAM 3 human prompt with orange masks over people in a courtyard and a binary mask](../../assets/park-quality/people-segmentation.png)
 
-<p class="figure-caption">Figure 4. The human run reports 5.22% combined coverage and a displayed processing time of 4.3 seconds. The 57 returned masks are not a validated count of people.</p>
+<p class="figure-caption">Figure 4. The selected regions cover 5.22% of the image. Missed people and fragmented or overlapping masks affect the count.</p>
 
 ## Testing more specific planting concepts
 
-The second scene explores trees with different foliage colors and ornamental grass planting. The visible prompt `green tree` and the other illustrated results suggest how segmentation can be tested on more specific visual concepts. Color, lighting, mixed foliage, and overlapping plants make these distinctions uncertain; the masks need comparison with manually reviewed examples before quantitative comparisons are justified.
+The second scene explores trees with different foliage colors and ornamental grass planting. Targets such as `green tree` show how a designer can examine a particular planting characteristic within a broader vegetation category. Color, lighting, mixed foliage, and overlapping plants make these distinctions uncertain; the masks need comparison with manually reviewed examples before quantitative comparisons are justified.
 
 ![Autumn park path with the green tree prompt, orange segmentation overlays, and a binary mask](../../assets/park-quality/green-tree-segmentation.png)
 
-<p class="figure-caption">Figure 5. The green tree prompt is visible in this screenshot. Some selected foliage appears yellow or mixed in color, illustrating the need to check the intended color category.</p>
+<p class="figure-caption">Figure 5. The `green tree` masks include some yellow or mixed foliage, showing where the color categories overlap.</p>
 
 ![Autumn park path with segmentation overlays on trees with red and orange foliage and a binary mask](../../assets/park-quality/red-foliage-segmentation.png)
 
-<p class="figure-caption">Figure 6. The red-foliage example highlights a different set of tree regions. The prompt and combined-coverage summary are not visible in this crop.</p>
+<p class="figure-caption">Figure 6. A separate selection highlights trees with red and orange foliage along the path.</p>
 
 ![Autumn park path with orange segmentation overlays on ornamental grass beds and a white binary mask](../../assets/park-quality/ornamental-grass-segmentation.png)
 
@@ -85,18 +83,10 @@ Using the union counts an overlapping pixel only once. Separate concept runs may
 
 A Green View Index requires a clear definition of the vegetation included. A tree-only mask excludes lawn, shrubs, and other vegetation; it is not automatically an overall greenery index. Similarly, the share of visible built elements is a compositional measure, not a complete measure of spatial enclosure. Define and validate any enclosure indicator separately.
 
-The interface displays 3.7 seconds for the concrete run, 2.2 seconds for the tree run, and 4.3 seconds for the human run. These are individual application readings, not a reproducible performance benchmark or a guarantee that a complete workflow takes less than ten seconds. Comparisons require consistent image resolution, model version, hardware, and timing boundaries, including whether loading and export are counted.
+## Comparing views across a park
 
-## A repeatable park survey workflow
+A consistent sampling route makes the results comparable. Photographs taken at similar heights, angles, and fields of view give each location a similar basis for comparison. Season and lighting matter especially when the analysis concerns foliage color. Camera settings can also affect the measured proportion of greenery. [Xu and Niu (2024)](https://isprs-archives.copernicus.org/articles/XLVIII-4-2024/517/2024/)
 
-To apply this approach across a park, start with a sampling plan that can be repeated:
-
-1. **Define the question and the route.** Decide whether the survey concerns visible vegetation, built elements, planting character, or another clearly defined feature. Record locations and use a consistent sampling interval. Intervals such as 8 or 20 feet, approximately 2.4 or 6.1 meters, are possible pilot choices rather than established standards; select spacing for the site and the question.
-2. **Keep photography consistent.** Use comparable camera height, image resolution, field of view, and pitch. Four headings separated by 90 degrees provide four directional samples at each point. They do not guarantee continuous panoramic coverage unless the camera's field of view is sufficient. Record season and lighting conditions, especially when studying foliage color.
-3. **Fix the segmentation settings.** Record the exact prompt, model checkpoint, software version, and match-score threshold. The screenshots show thresholds of 0.30 for several courtyard runs and 0.25 for the green-tree run. Keep settings consistent for comparisons and document changes.
-4. **Validate a representative subset.** Review masks against the photographs and compare them with manually labeled regions before accepting the measurements. Include difficult examples with shadows, overlapping vegetation, and distant objects. Correct visible errors or report their likely effect.
-5. **Summarize with the sampling structure intact.** Retain image IDs, locations, headings, masks, and coverage values. If using a simple average, give each selected view the intended weight, then summarize by location or route segment. Avoid allowing points with more photographs to dominate accidentally.
-
-Camera settings can change the measured greenery proportion, as [Xu and Niu (2024)](https://isprs-archives.copernicus.org/articles/XLVIII-4-2024/517/2024/) demonstrate. Consistent capture and validation are therefore part of the measurement method, rather than optional refinements.
+A shared definition of each category and consistent segmentation settings help keep the measurements comparable. Reviewing a sample that includes shade, overlapping vegetation, and distant objects shows where the masks may need correction.
 
 The resulting dataset can support comparisons of sampled park views and identify places for closer field inspection. Combine it with site observations and other relevant measures when assessing park quality. The value of SAM 3 here is a flexible way to propose and measure visible regions, with the landscape architect responsible for defining the indicator and checking the evidence.

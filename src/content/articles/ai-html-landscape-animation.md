@@ -1,6 +1,6 @@
 ---
 title: "Using AI to Animate Landscape Diagrams with HTML"
-description: "Turn landscape processes into browser-based animations, with a three-stage delta example and a reusable prompt."
+description: "An interactive three-stage delta diagram shows how browser animation can explain landscape processes over time."
 stage: communication
 published: 2026-09-13
 publishedLabel: "Sept.13.2026"
@@ -20,9 +20,9 @@ For a designer, the practical advantages are editability and access. Colors, lab
 
 ## What AI can help produce
 
-Start by describing the scene, the order of events, and the relationship that should be understood. For example: “Show rainwater flowing down the slope into a low area, then entering a detention basin.” Include the features that stay fixed and the changes that must remain visible.
+A short description can give AI the sequence of events and their spatial relationships, such as rainwater flowing down a slope, collecting in a low area, and entering a detention basin.
 
-AI can draft the runnable code and revise it through follow-up instructions: “Slow the flow,” “Keep the deposits from the previous stage,” or “Put all three stages in one row.” Similar workflows can explain stormwater routes, sediment movement, changing shade, vegetation succession, or construction phases.
+AI can draft the animation and adapt the pacing to make a change easier to see. The same approach can show stormwater routes, sediment movement, changing shade, vegetation succession, or construction phases.
 
 The analysis still needs a designer's judgment. An animation can make an incorrect sequence look convincing. Check whether each change follows from the stated process, whether the spatial relationships remain consistent, and whether the labels accurately describe what is shown.
 
@@ -34,7 +34,7 @@ The example below uses a simplified river-dominated delta with abundant sediment
   <iframe data-auto-resize="delta" src="../../downloads/html-animation/delta-formation.html?lang=en" title="Three-stage animation of sediment delivery, accumulation, and delta branching" loading="lazy" sandbox="allow-scripts" style="height:850px;"></iframe>
 </div>
 
-<p class="figure-caption">Figure 1. An interactive teaching schematic. Select Play to follow the three stages, or drag the sequence control to compare their states. Later panels begin with inherited terrain; completed panels retain their end states. <a href="../../downloads/html-animation/delta-formation.html?lang=en" target="_blank" rel="noopener">Open the animation at full width</a> · <a href="../../downloads/html-animation/delta-formation.html" download>Download the standalone HTML</a>.</p>
+<p class="figure-caption">Figure 1. An interactive schematic of sediment delivery, mouth-bar accumulation, and branching in a river-dominated delta. <a href="../../downloads/html-animation/delta-formation.html?lang=en" target="_blank" rel="noopener">Open the animation at full width</a> · <a href="../../downloads/html-animation/delta-formation.html" download>Download the standalone HTML</a>.</p>
 
 ### 1. Sediment delivery
 
@@ -50,39 +50,18 @@ The raised bar redirects flow toward its sides. Distributary paths develop, and 
 
 All three panels use the same viewpoint, palette, and section scale. Blue indicates flow, brown indicates sediment, and pale beige indicates land above water. Hatched areas distinguish submerged deposits from emerged land. The A—A′ section follows the same centerline throughout; the new lateral mouths in stage three are shown in plan.
 
-## Keep the sequence continuous
+## How the animation connects the stages
 
-The most useful instruction is to preserve state: the next stage must start from the previous stage's terrain. Deposited material should not disappear when a panel changes, and land should emerge through accumulation rather than appear as an unrelated shape.
-
-In this demonstration, each prescribed deposition event adds to an existing terrain state. The plan's emerged-land boundary and the section's bed profile are drawn from that same state. Play, pause, reset, and a sequence slider make the explanation inspectable; changing playback speed changes presentation timing.
+Each stage begins with the terrain left by the previous one. As new sediment accumulates, the plan and section update from the same terrain, showing how deposits grow below water before land emerges.
 
 These are illustrative rules. Flow paths, deposit locations, and accumulation amounts are prescribed for teaching. The code does not solve water flow or sediment-transport equations, and it omits erosion, waves, tides, and compaction. Sustained delta growth depends on sediment supply and removal, alongside other conditions; the [USGS overview of delta sediment budgets](https://pubs.usgs.gov/of/2003/of03-337/rivers-deltas.html) explains why deposition alone does not guarantee continued growth.
 
-For a specific site, use appropriate observations or model outputs to define the changing states. Identify the data source, assumptions, and quantities represented. A smooth animation can communicate a calculation, but its visual plausibility does not validate that calculation.
+An animation of a specific site would need observations or model results to establish how the terrain and water change over time.
 
-## A reusable prompt
-
-Use the following prompt with an AI assistant that can create code files. For another landscape process, replace the three stages and specify the features that must persist.
+## Example prompt
 
 <pre class="prompt-template">
-Create a standalone HTML file that uses three sequential animations to explain deposition in a river-dominated delta, for landscape design teaching and a project website.
+Create a browser animation of a river-dominated delta in three stages. First, sediment settles as flow spreads beyond the river mouth. As sediment continues to arrive, a submerged mouth bar thickens and extends seaward. The raised bar then redirects flow to its sides, forming new channels and deposits.
 
-Show these stages:
-1. A river carries sediment into the sea. Flow spreads and slows beyond the mouth, and some particles settle onto the bed.
-2. Sediment continues accumulating. Earlier deposits remain, and a submerged mouth bar thickens and extends seaward.
-3. The raised bar redirects flow to its sides, forming distributary paths. Deposition continues at the new mouths, extending the delta seaward.
-
-Use the same plan view and a simplified section in each stage. Blue represents flow, brown represents sediment, and pale beige represents land above water. Distinguish submerged deposits from emerged land. Label the section location clearly.
-
-Preserve deposited sediment. Each later stage must inherit the previous terrain. Derive emerged land from the accumulating terrain; do not make it appear independently. Keep the plan and section consistent.
-
-Use a clean analytical diagram style, a white background, and English labels. Arrange the panels horizontally on desktop and vertically on mobile. Include Play, Pause, and Reset buttons, and one sentence explaining each stage. Start paused so the reader chooses when to play.
-
-Use inline SVG, CSS, and JavaScript, with no external assets or libraries. Include accessible control labels and text descriptions of the diagrams.
-
-Display: “Geomorphic process schematic; time and scale are simplified.” State that paths and accumulation are prescribed, not a quantitative simulation. Do not display uncalculated flow rates, sediment quantities, elevations, or dates.
-
-Deliver the complete HTML file. Check transport, settling, accumulation, and branching in the browser; check that deposited material persists, terrain is continuous between stages, and controls work at desktop and mobile widths.
+Show the same plan and section in each stage. Carry earlier deposits forward so the bar grows continuously and the plan and section agree. Use blue for flow, brown for sediment, and pale beige for emerged land. Label the animation as a schematic with simplified time and scale.
 </pre>
-
-Before sharing the result, play it from start to finish and inspect the stage boundaries while paused. Check the arrows, settling direction, inherited deposits, and agreement between plan and section. Then test the controls and read the labels at a phone-sized width. The result should help someone explain the process from the diagram itself.

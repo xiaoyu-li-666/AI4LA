@@ -1,6 +1,6 @@
 ---
 title: "Controlled AI Editing in Landscape Architecture"
-description: "Changing selected tree foliage with masks, programmatic compositing, and pixel verification."
+description: "Three AI edits to the same landscape rendering show how a mask can limit autumn color to the intended trees."
 stage: development
 published: 2026-09-11
 thumbnail: ../../assets/controlled-ai-editing/final-result.png
@@ -9,13 +9,11 @@ thumbnailAlt: "A landscape rendering with selected trees changed to crimson autu
 
 *By Xiaoyu Li*
 
-I tested a simple way to make AI image editing more controllable: let AI create the visual change, use a selection mask to decide where that change can appear, and check the saved image with code. The task was to turn selected trees into crimson autumn foliage while preserving an existing landscape rendering. Three prompt versions produced visibly different results. The third workflow recolored the selected tree groups and preserved every pixel outside the mask.
+I tested three ways to introduce crimson autumn foliage into an existing landscape rendering. The first two edits showed how easily AI could miss a canopy or recolor a neighboring tree. The third used a selection mask to place the new foliage and preserved every pixel outside the selected area.
 
 ![The final landscape rendering with selected trees changed to crimson autumn foliage.](../../assets/controlled-ai-editing/final-result.png)
 
 <p class="figure-caption">Figure 1. The final result from Prompt 3. The autumn treatment is confined to the selection mask. <a href="../../downloads/controlled-ai-editing/final-result.png">Full-size PNG</a>.</p>
-
-The images displayed on this page are optimized web previews. The pixel checks below apply to the unmodified PNG files available through the full-size links, not to the compressed previews.
 
 ## A small edit with a clear design purpose
 
@@ -23,7 +21,7 @@ In a landscape presentation, a seasonal planting variation should be easy to com
 
 ## The original image and selection mask
 
-The original rendering and mask share the same 1672 by 941 pixel frame. White selects the trees to edit; black protects the rest of the scene. The mask adds a visible boundary to the verbal request.
+The original rendering and mask share the same framing. White marks the trees selected for recoloring, and black protects the rest of the scene.
 
 ![The original dusk landscape rendering with green foliage, paths, pavilions, people, and lighting.](../../assets/controlled-ai-editing/original-rendering.png)
 
@@ -47,7 +45,7 @@ The first prompt said, "Use Image 2 only to locate the selected trees." It also 
 
 ![Matching crops of the original, black mask, Prompt 1, and Prompt 3 showing a protected tree.](../../assets/controlled-ai-editing/protected-tree-comparison.png)
 
-<p class="figure-caption">Figure 5. This crop is entirely black in the mask. Prompt 1 recolors its tree; Prompt 3 preserves the original. Crops use the same location in each image. <a href="../../downloads/controlled-ai-editing/protected-tree-comparison.png">Full-size PNG</a>.</p>
+<p class="figure-caption">Figure 5. This crop is entirely black in the mask. Prompt 1 recolors its tree; Prompt 3 preserves the original. <a href="../../downloads/controlled-ai-editing/protected-tree-comparison.png">Full-size PNG</a>.</p>
 
 ### Prompt 2 stated a stricter boundary
 
@@ -59,7 +57,7 @@ The second prompt stated, "The mask is an edit boundary, not a reference for ide
 
 ## What made the third workflow work
 
-Prompt 3 required generation, compositing, and verification before delivery. The generated image became an intermediate result, and code enforced the selection boundary.
+Prompt 3 used AI to produce the autumn foliage, then combined the selected areas with the original rendering. This kept the edit within the mask, even where the AI-generated image had changed the surroundings.
 
 <div class="article-table" role="region" aria-label="Comparison of the three prompt versions" tabindex="0">
 <table>
@@ -72,17 +70,9 @@ Prompt 3 required generation, compositing, and verification before delivery. The
 </table>
 </div>
 
-### Generate the foliage edit
+### What the pixel comparison showed
 
-AI produced crimson foliage while retaining the scene and dusk lighting. Before compositing, I inspected the candidate and confirmed that its framing matched the original.
-
-### Copy pixels through the mask
-
-Python treated mask values of 128 or higher as editable. It copied generated pixels into that selection and original pixels everywhere else. It did not blur, expand, or feather the mask. This restored the protected areas even where the generated candidate had changed them.
-
-### Reopen and verify the saved image
-
-The saved lossless PNG was reopened and compared with the original. A fresh check of red, green, blue, and transparency values in the final image confirmed the result below.
+A comparison of the full-size PNGs confirmed that zero pixels changed outside the selection.
 
 <div class="article-table" role="region" aria-label="Pixel verification results" tabindex="0">
 <table>
@@ -95,62 +85,18 @@ The saved lossless PNG was reopened and compared with the original. A fresh chec
 </table>
 </div>
 
-These counts were reproduced by comparing the decoded RGBA pixel values of the three PNG files supplied with this article. [Download the verification report](../../downloads/controlled-ai-editing/pixel-verification.json).
+[Download the verification report](../../downloads/controlled-ai-editing/pixel-verification.json).
 
-Zero confirms preservation outside the mask. Leaf color, trunks, and canopy gaps inside white areas still need visual review. The inside count includes any pixel change; it is not a count of red leaves.
+The count inside the selection includes changes to any pixel. Leaf color, trunks, and canopy gaps still need visual review.
 
 ## Using the method in design practice
 
 The method can help compare planting palettes or paving finishes while preserving context. Match the mask to the task: select leaves separately from trunks, or include the expected shadow area when adding a shade tree. AI supplies a visual candidate; the landscape architect controls the selection and judges the result. Plant suitability and shade performance need separate assessment.
 
-## Complete prompt template
+## Example prompt
 
-Attach the original rendering as Image 1 and the aligned selection mask as Image 2. Use the complete text below in an environment with an image editing tool and code execution.
+<pre class="prompt-template">Recolor the selected tree foliage to autumn crimson, with subtle scarlet and burgundy variation. Keep the original canopy shapes, trunks, background gaps, and dusk lighting.
 
-<pre class="prompt-template"><code>Edit the uploaded landscape image using a three-stage workflow: image generation, programmatic mask compositing, and pixel verification. Complete all three stages before delivering the final result.
+Composite the generated foliage into the original rendering using the aligned black-and-white mask. Use the generated pixels in the selected area and the original pixels everywhere else. Compare the resulting PNG with the original and confirm that zero pixels changed outside the selection.</pre>
 
-INPUTS
-
-- Image 1: the original landscape rendering.
-- Image 2: the aligned black-and-white selection mask.
-- White means editing is permitted; black means the original pixels must be preserved.
-
-STAGE 1 - GENERATE THE EDIT
-
-Use the image-editing tool to change visible tree foliage within the white mask regions to natural crimson-red autumn foliage, with subtle scarlet and burgundy variation.
-
-Preserve tree positions, canopy silhouettes, foliage density, branch structure, trunks, and background visible through foliage gaps. Retain the original dusk lighting, shadows, exposure, texture, and atmospheric depth. Avoid a global color grade.
-
-Use the original composition and framing. Treat the generated image as an intermediate result, not the final deliverable.
-
-STAGE 2 - COMPOSITE USING CODE
-
-Actually execute Python or an equivalent image-processing program. Do not substitute visual inspection or another generative edit for this step.
-
-1. Load the original image, mask, and generated result.
-2. Confirm that the original and mask have identical pixel dimensions and alignment. Do not resize or modify either.
-3. If the generated result has different dimensions but identical framing and aspect ratio, resize only the generated result to the original dimensions. If framing or spatial alignment differs, regenerate before compositing.
-4. Convert the mask to grayscale and create a binary selection: values &gt;=128 are editable; values &lt;128 are protected.
-5. Create the final image by copying generated pixels into editable locations and original pixels into every protected location.
-6. Do not dilate, blur, feather, or otherwise expand the selection.
-
-STAGE 3 - VERIFY THE SAVED OUTPUT
-
-Save the composite as a lossless PNG, reopen it, and compare its decoded pixel values against the original using code.
-
-Count protected pixels where any color channel differs. The required count is exactly 0.
-
-If the count is greater than 0, repair the compositing or saving process and repeat verification. Do not deliver a result that fails this check.
-
-DELIVER
-
-Provide the final composited PNG and a brief verification report containing:
-- Output dimensions.
-- Number of changed pixels outside the mask: 0.
-- Number of changed pixels inside the mask.
-
-This verification establishes preservation outside the mask; also visually inspect the edited foliage for natural color and consistency.
-
-If image generation or code execution is unavailable, explain which stage could not be completed. Do not claim pixel verification without actually executing it.</code></pre>
-
-*Images supplied by Xiaoyu Li. Comparison panels and close-ups use the uploaded images without generative alteration.*
+*Images supplied by Xiaoyu Li.*
